@@ -11,7 +11,7 @@
  */
 declare(strict_types=1);
 
-use Webify\Base\Infrastructure\Service\Template\View;
+use Webify\Base\Infrastructure\Contract\View\ViewInterface;
 
 /**
  * The dashboard page shown when someone opens the administration.
@@ -20,7 +20,7 @@ use Webify\Base\Infrastructure\Service\Template\View;
  * Its behaviour is loaded as this extension's own file, pinned by owner name
  * so it cannot be replaced by another package.
  *
- * @var View $view
+ * @var ViewInterface $view
  */
 ?>
 <?= $view->assetEntrypoint('webifycms-admin:js/dashboard.js'); ?>

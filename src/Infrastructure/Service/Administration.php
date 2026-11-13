@@ -16,7 +16,11 @@ namespace Webify\Admin\Infrastructure\Service;
 use Webify\Admin\Domain\ValueObject\AdminLocation;
 use Webify\Base\Infrastructure\Contract\Administration\AdministrationInterface;
 use Webify\Base\Infrastructure\Contract\Http\CurrentRequestInterface;
-use Webify\Base\Infrastructure\Contract\Url\{UrlBaseInterface, UrlGeneratorInterface, UrlType};
+use Webify\Base\Infrastructure\Contract\Url\{
+	BaseInterface as BaseUrlInterface,
+	GeneratorInterface as UrlGeneratorInterface,
+	Type as UrlType,
+};
 
 use function mb_strtolower;
 use function sprintf;
@@ -35,7 +39,7 @@ final readonly class Administration implements AdministrationInterface
 		private AdminLocation $location,
 		private UrlGeneratorInterface $urlGenerator,
 		private CurrentRequestInterface $currentRequest,
-		private UrlBaseInterface $baseUrl,
+		private BaseUrlInterface $baseUrl,
 	) {}
 
 	/**

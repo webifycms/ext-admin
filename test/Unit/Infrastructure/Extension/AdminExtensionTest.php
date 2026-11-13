@@ -15,10 +15,12 @@ namespace Webify\Admin\Test\Unit\Infrastructure\Extension;
 
 use PHPUnit\Framework\Attributes\{CoversClass, CoversFunction, CoversMethod, Test, UsesClass};
 use PHPUnit\Framework\TestCase;
+use Webify\Admin\Infrastructure\Bootstrap\RoutesRegister;
 use Webify\Admin\Infrastructure\Extension\AdminExtension;
-use Webify\Admin\Infrastructure\Provider\{RoutesRegister, Service};
+use Webify\Admin\Infrastructure\Provider\Service;
+use Webify\Base\Infrastructure\Contract\Bootstrap\BootstrapperInterface;
 use Webify\Base\Infrastructure\Contract\Extension\ExtensionInterface;
-use Webify\Base\Infrastructure\Contract\Provider\{BootstrapServiceInterface, ServiceInterface};
+use Webify\Base\Infrastructure\Contract\Provider\ServiceInterface;
 
 use function dirname;
 use function sprintf;
@@ -38,6 +40,7 @@ use function sprintf;
 #[CoversMethod(AdminExtension::class, 'getVersion')]
 #[CoversMethod(AdminExtension::class, 'getTemplatePath')]
 #[CoversMethod(AdminExtension::class, 'getProviders')]
+#[CoversMethod(AdminExtension::class, 'getBootstrappers')]
 #[CoversMethod(AdminExtension::class, 'getAssetsProvider')]
 final class AdminExtensionTest extends TestCase
 {
@@ -127,19 +130,24 @@ final class AdminExtensionTest extends TestCase
 	}
 
 	/**
-	 * Two providers are given: one to add pieces to the container, one to
-	 * add routes when the application starts.
+	 * The extension contributes one provider of container pieces and one
+	 * bootstrapper that adds routes when the application starts.
 	 *
 	 * @see ExtensionInterface::getProviders()
+	 * @see ExtensionInterface::getBootstrappers()
 	 */
 	#[Test]
-	public function testGetProvidersYieldsTheServiceAndRouteProviders(): void
+	public function testGetProvidersYieldsTheServiceProviderAndBootstrapper(): void
 	{
 		$providers = $this->extension->getProviders();
 
-		self::assertCount(2, $providers);
+		self::assertCount(1, $providers);
 		self::assertInstanceOf(Service::class, $providers[0]);
-		self::assertInstanceOf(RoutesRegister::class, $providers[1]);
+
+		$bootstrappers = $this->extension->getBootstrappers();
+
+		self::assertCount(1, $bootstrappers);
+		self::assertInstanceOf(RoutesRegister::class, $bootstrappers[0]);
 	}
 
 	/**
@@ -152,9 +160,24 @@ final class AdminExtensionTest extends TestCase
 	{
 		foreach ($this->extension->getProviders() as $provider) {
 			self::assertTrue(
-				$provider instanceof ServiceInterface
-				|| $provider instanceof BootstrapServiceInterface,
+				$provider instanceof ServiceInterface,
 				sprintf('Unexpected provider of type %s.', $provider::class)
+			);
+		}
+	}
+
+	/**
+	 * Each bootstrapper must be one of the kinds the application expects.
+	 *
+	 * @see ExtensionInterface::getBootstrappers()
+	 */
+	#[Test]
+	public function testGetBootstrappersOnlyYieldsBootstrapperInstances(): void
+	{
+		foreach ($this->extension->getBootstrappers() as $bootstrapper) {
+			self::assertTrue(
+				$bootstrapper instanceof BootstrapperInterface,
+				sprintf('Unexpected bootstrapper of type %s.', $bootstrapper::class)
 			);
 		}
 	}

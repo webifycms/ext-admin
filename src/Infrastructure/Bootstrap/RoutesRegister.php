@@ -11,18 +11,18 @@
  */
 declare(strict_types=1);
 
-namespace Webify\Admin\Infrastructure\Provider;
+namespace Webify\Admin\Infrastructure\Bootstrap;
 
 use Psr\Container\ContainerInterface;
 use Webify\Admin\Infrastructure\Presentation\Http\Routes;
 use Webify\Base\Infrastructure\Contract\Administration\AdministrationInterface;
-use Webify\Base\Infrastructure\Contract\Provider\BootstrapServiceInterface;
+use Webify\Base\Infrastructure\Contract\Bootstrap\BootstrapperInterface;
 use Webify\Base\Infrastructure\Contract\Routing\RouterInterface;
 
 /**
  * Adds the administration routes when the application starts.
  */
-final class RoutesRegister implements BootstrapServiceInterface
+final class RoutesRegister implements BootstrapperInterface
 {
 	/**
 	 * {@inheritDoc}

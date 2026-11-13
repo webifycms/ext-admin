@@ -38,7 +38,7 @@ assets/
   (empty path) makes the entire host the administration. Routing remains path-based in
   this package — if the administration uses a dedicated host, route that host to the
   application (separate vhost/reverse proxy). `getUrl()` builds proper scheme/host/port
-  URLs for host-based administration and respects `UrlType`; for a relative URL with a
+  URLs for host-based administration and respects `Url\Type`; for a relative URL with a
   different host it falls back to a path-based URL.
 - The admin shell (layouts/main and layouts/_sidebar) now lives in the theme; the dashboard
   renders with layout `'admin/layouts/main'`.

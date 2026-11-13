@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\{CoversClass, Test, UsesClass};
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 use Webify\Admin\Infrastructure\Presentation\Http\Controller\Dashboard;
-use Webify\Base\Infrastructure\Contract\Template\TemplateViewInterface;
+use Webify\Base\Infrastructure\Contract\View\ViewInterface;
 use Webify\Base\Infrastructure\Presentation\Http\Controller\Controller;
 
 /**
@@ -40,7 +40,7 @@ final class DashboardTest extends TestCase
 	{
 		$factory = new Psr17Factory();
 
-		$view = self::createMock(TemplateViewInterface::class);
+		$view = self::createMock(ViewInterface::class);
 		$view->expects(self::once())
 			->method('render')
 			->with(

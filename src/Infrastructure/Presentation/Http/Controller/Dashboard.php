@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Webify\Admin\Infrastructure\Presentation\Http\Controller;
 
 use Psr\Http\Message\{ResponseFactoryInterface, ResponseInterface, ServerRequestInterface, StreamFactoryInterface};
-use Webify\Base\Infrastructure\Contract\Template\TemplateViewInterface;
+use Webify\Base\Infrastructure\Contract\View\ViewInterface;
 use Webify\Base\Infrastructure\Presentation\Http\Controller\Controller;
 
 /**
@@ -25,7 +25,7 @@ final readonly class Dashboard extends Controller
 	public function __construct(
 		ResponseFactoryInterface $responseFactory,
 		StreamFactoryInterface $streamFactory,
-		TemplateViewInterface $view,
+		ViewInterface $view,
 	) {
 		parent::__construct($responseFactory, $streamFactory, $view);
 	}
