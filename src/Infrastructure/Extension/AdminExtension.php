@@ -13,10 +13,11 @@ declare(strict_types=1);
 
 namespace Webify\Admin\Infrastructure\Extension;
 
-use Webify\Admin\Infrastructure\Provider\{RoutesRegister, Service};
+use Webify\Admin\Infrastructure\Bootstrap\RoutesRegister;
+use Webify\Admin\Infrastructure\Provider\Service as ServiceProvider;
 use Webify\Base\Domain\ValueObject\TemplatePath;
-use Webify\Base\Infrastructure\Contract\Assets\ProviderInterface;
 use Webify\Base\Infrastructure\Contract\Extension\ExtensionInterface;
+use Webify\Base\Infrastructure\Contract\Provider\AssetsInterface;
 
 /**
  * The entry point for the administration extension.
@@ -63,11 +64,20 @@ final readonly class AdminExtension implements ExtensionInterface
 	/**
 	 * {@inheritDoc}
 	 */
+	public function getBootstrappers(): array
+	{
+		return [
+			new RoutesRegister(),
+		];
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function getProviders(): array
 	{
 		return [
-			new Service(),
-			new RoutesRegister(),
+			new ServiceProvider(),
 		];
 	}
 
@@ -98,7 +108,7 @@ final readonly class AdminExtension implements ExtensionInterface
 	/**
 	 * {@inheritDoc}
 	 */
-	public function getAssetsProvider(): ?ProviderInterface
+	public function getAssetsProvider(): ?AssetsInterface
 	{
 		return null;
 	}

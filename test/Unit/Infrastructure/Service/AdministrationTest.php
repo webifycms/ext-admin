@@ -19,7 +19,7 @@ use Psr\Http\Message\{ServerRequestInterface, UriInterface};
 use Webify\Admin\Domain\ValueObject\AdminLocation;
 use Webify\Admin\Infrastructure\Service\Administration;
 use Webify\Base\Infrastructure\Contract\Http\CurrentRequestInterface;
-use Webify\Base\Infrastructure\Contract\Url\{UrlBaseInterface, UrlGeneratorInterface, UrlType};
+use Webify\Base\Infrastructure\Contract\Url\{BaseInterface, GeneratorInterface, Type};
 
 /**
  * Proves the administration answers where it lives and which requests are
@@ -222,11 +222,11 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testRelativeUrlsAreBuiltFromThePathAlone(): void
 	{
-		$urlGenerator = self::createMock(UrlGeneratorInterface::class);
+		$urlGenerator = self::createMock(GeneratorInterface::class);
 
 		$urlGenerator->expects(self::once())
 			->method('path')
-			->with('/admin', [], UrlType::Relative)
+			->with('/admin', [], Type::Relative)
 			->willReturn('/admin')
 		;
 
@@ -245,15 +245,15 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testUrlsWithoutAHostFallBackToPathGeneration(): void
 	{
-		$urlGenerator = self::createMock(UrlGeneratorInterface::class);
+		$urlGenerator = self::createMock(GeneratorInterface::class);
 
 		$urlGenerator->expects(self::exactly(2))
 			->method('path')
 			->willReturnCallback(
-				function (string $path, array $query, UrlType $type): string {
+				function (string $path, array $query, Type $type): string {
 					self::assertSame('/admin', $path);
 					self::assertSame([], $query);
-					self::assertContains($type, [UrlType::Absolute, UrlType::NetworkPath]);
+					self::assertContains($type, [Type::Absolute, Type::NetworkPath]);
 
 					return $path;
 				}
@@ -265,8 +265,8 @@ final class AdministrationTest extends TestCase
 			urlGenerator: $urlGenerator
 		);
 
-		self::assertSame('/admin', $administration->getUrl(UrlType::Absolute));
-		self::assertSame('/admin', $administration->getUrl(UrlType::NetworkPath));
+		self::assertSame('/admin', $administration->getUrl(Type::Absolute));
+		self::assertSame('/admin', $administration->getUrl(Type::NetworkPath));
 	}
 
 	/**
@@ -276,7 +276,7 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testAbsoluteUrlsUseTheConfiguredScheme(): void
 	{
-		$baseUrl = self::createMock(UrlBaseInterface::class);
+		$baseUrl = self::createMock(BaseInterface::class);
 
 		$baseUrl->expects(self::never())->method('getScheme');
 
@@ -285,7 +285,7 @@ final class AdministrationTest extends TestCase
 			baseUrl: $baseUrl
 		);
 
-		self::assertSame('http://admin.example.com/admin', $administration->getUrl(UrlType::Absolute));
+		self::assertSame('http://admin.example.com/admin', $administration->getUrl(Type::Absolute));
 	}
 
 	/**
@@ -295,7 +295,7 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testAbsoluteUrlsFallBackToTheSiteScheme(): void
 	{
-		$baseUrl = self::createStub(UrlBaseInterface::class);
+		$baseUrl = self::createStub(BaseInterface::class);
 
 		$baseUrl->method('getScheme')->willReturn('https');
 
@@ -304,7 +304,7 @@ final class AdministrationTest extends TestCase
 			baseUrl: $baseUrl
 		);
 
-		self::assertSame('https://admin.example.com/admin', $administration->getUrl(UrlType::Absolute));
+		self::assertSame('https://admin.example.com/admin', $administration->getUrl(Type::Absolute));
 	}
 
 	/**
@@ -313,7 +313,7 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testAbsoluteUrlsIncludeTheConfiguredPort(): void
 	{
-		$baseUrl = self::createStub(UrlBaseInterface::class);
+		$baseUrl = self::createStub(BaseInterface::class);
 
 		$baseUrl->method('getScheme')->willReturn('https');
 
@@ -324,7 +324,7 @@ final class AdministrationTest extends TestCase
 
 		self::assertSame(
 			'https://admin.example.com:8080/admin',
-			$administration->getUrl(UrlType::Absolute)
+			$administration->getUrl(Type::Absolute)
 		);
 	}
 
@@ -335,7 +335,7 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testNetworkPathUrlsCarryNoScheme(): void
 	{
-		$baseUrl = self::createMock(UrlBaseInterface::class);
+		$baseUrl = self::createMock(BaseInterface::class);
 		$baseUrl->expects(self::never())->method('getScheme');
 
 		$administration = self::administration(
@@ -343,7 +343,7 @@ final class AdministrationTest extends TestCase
 			baseUrl: $baseUrl
 		);
 
-		self::assertSame('//admin.example.com:8080/admin', $administration->getUrl(UrlType::NetworkPath));
+		self::assertSame('//admin.example.com:8080/admin', $administration->getUrl(Type::NetworkPath));
 	}
 
 	/**
@@ -353,7 +353,7 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testAHostOnlyLocationBuildsUrlsWithoutAPath(): void
 	{
-		$baseUrl = self::createStub(UrlBaseInterface::class);
+		$baseUrl = self::createStub(BaseInterface::class);
 
 		$baseUrl->method('getScheme')->willReturn('https');
 
@@ -362,7 +362,7 @@ final class AdministrationTest extends TestCase
 			baseUrl: $baseUrl
 		);
 
-		self::assertSame('https://admin.example.com', $administration->getUrl(UrlType::Absolute));
+		self::assertSame('https://admin.example.com', $administration->getUrl(Type::Absolute));
 	}
 
 	/**
@@ -372,14 +372,14 @@ final class AdministrationTest extends TestCase
 	private static function administration(
 		AdminLocation $location,
 		?CurrentRequestInterface $currentRequest = null,
-		?UrlGeneratorInterface $urlGenerator = null,
-		?UrlBaseInterface $baseUrl = null
+		?GeneratorInterface $urlGenerator = null,
+		?BaseInterface $baseUrl = null
 	): Administration {
 		return new Administration(
 			$location,
-			$urlGenerator ?? self::createStub(UrlGeneratorInterface::class),
+			$urlGenerator ?? self::createStub(GeneratorInterface::class),
 			$currentRequest ?? self::requestAt('www.example.com', '/admin'),
-			$baseUrl ?? self::createStub(UrlBaseInterface::class)
+			$baseUrl ?? self::createStub(BaseInterface::class)
 		);
 	}
 

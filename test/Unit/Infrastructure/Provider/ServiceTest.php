@@ -33,7 +33,7 @@ final class ServiceTest extends TestCase
 	 * The provider fits the contract.
 	 */
 	#[Test]
-	public function testImplementsServiceProviderInterface(): void
+	public function testImplementsServiceInterface(): void
 	{
 		self::assertInstanceOf(ServiceInterface::class, new Service());
 	}
