@@ -21,8 +21,11 @@ use Webify\Admin\Infrastructure\Presentation\Http\Controller\Dashboard;
 use Webify\Base\Infrastructure\Contract\View\ViewInterface;
 use Webify\Base\Infrastructure\Presentation\Http\Controller\Controller;
 
+use function date;
+use function is_array;
+
 /**
- * Proves the dashboard page uses the right frame and returns a page.
+ * Proves the dashboard page uses the right frame and hands it the figures.
  *
  * @internal
  */
@@ -33,7 +36,7 @@ final class DashboardTest extends TestCase
 {
 	/**
 	 * The dashboard is wrapped in the theme's admin frame, not in the
-	 * theme's public frame.
+	 * theme's public frame, and the page receives every list it renders.
 	 */
 	#[Test]
 	public function testInvokeRendersTheDashboardUnderTheNamedAdminLayout(): void
@@ -45,8 +48,21 @@ final class DashboardTest extends TestCase
 			->method('render')
 			->with(
 				'dashboard/index',
-				['currentPage' => 'dashboard'],
-				'admin/layouts/main'
+				self::callback(static function (mixed $data): bool {
+					self::assertIsArray($data);
+
+					$page = $data['page'] ?? null;
+					self::assertIsArray($page);
+					self::assertSame('Dashboard — WebifyCMS', $page['title'] ?? null);
+					self::assertSame(4, is_array($data['stats'] ?? null) ? count($data['stats']) : 0);
+					self::assertSame(4, is_array($data['articles'] ?? null) ? count($data['articles']) : 0);
+					self::assertSame(4, is_array($data['quickActions'] ?? null) ? count($data['quickActions']) : 0);
+					self::assertSame(4, is_array($data['activity'] ?? null) ? count($data['activity']) : 0);
+					self::assertSame(date('Y'), $data['year'] ?? null);
+
+					return true;
+				}),
+				'admin'
 			)
 			->willReturn('<main><h1>Dashboard</h1></main>')
 		;
