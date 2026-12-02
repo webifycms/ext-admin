@@ -13,7 +13,7 @@
   "prefer-stable": true,
   "require": {
     "php": ">=8.4",
-    "webifycms/ext-base": "^0.1.0-alpha"
+    "webifycms/ext-base": "dev-main"
   },
   "require-dev": {
     "webifycms/dev-tools": "^1.3",
