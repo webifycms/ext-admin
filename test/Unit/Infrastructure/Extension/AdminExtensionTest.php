@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 use Webify\Admin\Infrastructure\Bootstrap\RoutesRegister;
 use Webify\Admin\Infrastructure\Extension\AdminExtension;
 use Webify\Admin\Infrastructure\Provider\Service;
-use Webify\Base\Infrastructure\Contract\Bootstrap\BootstrapperInterface;
+use Webify\Base\Infrastructure\Contract\Bootstrap\HttpBootstrapperInterface;
 use Webify\Base\Infrastructure\Contract\Extension\ExtensionInterface;
 use Webify\Base\Infrastructure\Contract\Provider\ServiceInterface;
 
@@ -175,9 +175,12 @@ final class AdminExtensionTest extends TestCase
 	public function testGetBootstrappersOnlyYieldsBootstrapperInstances(): void
 	{
 		foreach ($this->extension->getBootstrappers() as $bootstrapper) {
+			/** @var string $className */
+			$className = $bootstrapper::class;
+
 			self::assertTrue(
-				$bootstrapper instanceof BootstrapperInterface,
-				sprintf('Unexpected bootstrapper of type %s.', $bootstrapper::class)
+				$bootstrapper instanceof HttpBootstrapperInterface,
+				sprintf('Unexpected bootstrapper of type %s.', $className)
 			);
 		}
 	}

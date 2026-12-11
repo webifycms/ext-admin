@@ -42,7 +42,7 @@ final class AdministrationTest extends TestCase
 	public function testAWeblessRunIsNeverTheAdministration(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create(null, 'admin'),
+			AdminLocation::create('', 'admin'),
 			self::weblessRequest()
 		);
 
@@ -57,7 +57,7 @@ final class AdministrationTest extends TestCase
 	public function testTheConfiguredPathIsTheAdministration(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create(null, 'admin'),
+			AdminLocation::create('', 'admin'),
 			self::requestAt('www.example.com', '/admin')
 		);
 
@@ -71,7 +71,7 @@ final class AdministrationTest extends TestCase
 	public function testPathsUnderTheAdministrationAreStillIt(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create(null, 'admin'),
+			AdminLocation::create('', 'admin'),
 			self::requestAt('www.example.com', '/admin/dashboard')
 		);
 
@@ -86,14 +86,14 @@ final class AdministrationTest extends TestCase
 	public function testPathsOutsideTheAdministrationAreNotIt(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create(null, 'admin'),
+			AdminLocation::create('', 'admin'),
 			self::requestAt('www.example.com', '/dashboard')
 		);
 
 		self::assertFalse($administration->isAdministration());
 
 		$administration = self::administration(
-			AdminLocation::create(null, 'admin'),
+			AdminLocation::create('', 'admin'),
 			self::requestAt('www.example.com', '/administrator')
 		);
 
@@ -108,7 +108,7 @@ final class AdministrationTest extends TestCase
 	public function testPathMatchingIgnoresLetterCase(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create(null, 'admin'),
+			AdminLocation::create('', 'admin'),
 			self::requestAt('www.example.com', '/Admin/Dashboard/')
 		);
 
@@ -123,7 +123,7 @@ final class AdministrationTest extends TestCase
 	public function testTheWholeHostIsTheAdministrationWhenOnlyAHostIsSet(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create('admin.example.com', null),
+			AdminLocation::create('admin.example.com', ''),
 			self::requestAt('admin.example.com', '/anything')
 		);
 
@@ -138,7 +138,7 @@ final class AdministrationTest extends TestCase
 	public function testARequestToAnotherHostIsNotTheAdministration(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create('admin.example.com', null),
+			AdminLocation::create('admin.example.com', ''),
 			self::requestAt('www.example.com', '/admin')
 		);
 
@@ -168,7 +168,7 @@ final class AdministrationTest extends TestCase
 	public function testHostMatchingIgnoresLetterCase(): void
 	{
 		$administration = self::administration(
-			AdminLocation::create('admin.example.com', null),
+			AdminLocation::create('admin.example.com', ''),
 			self::requestAt('ADMIN.EXAMPLE.com', '/anything')
 		);
 
@@ -183,7 +183,7 @@ final class AdministrationTest extends TestCase
 	{
 		self::assertSame(
 			'/admin',
-			self::administration(AdminLocation::create(null, 'admin'))->getPathPrefix()
+			self::administration(AdminLocation::create('', 'admin'))->getPathPrefix()
 		);
 	}
 
@@ -196,7 +196,7 @@ final class AdministrationTest extends TestCase
 	{
 		self::assertSame(
 			'',
-			self::administration(AdminLocation::create('admin.example.com', null))->getPathPrefix()
+			self::administration(AdminLocation::create('admin.example.com', ''))->getPathPrefix()
 		);
 	}
 
@@ -206,12 +206,12 @@ final class AdministrationTest extends TestCase
 	#[Test]
 	public function testThePathIsTheConfiguredPath(): void
 	{
-		$administration = self::administration(AdminLocation::create(null, 'admin'));
+		$administration = self::administration(AdminLocation::create('', 'admin'));
 
 		self::assertSame('admin', $administration->getPath());
 		self::assertSame(
 			'',
-			self::administration(AdminLocation::create('admin.example.com', null))->getPath()
+			self::administration(AdminLocation::create('admin.example.com', ''))->getPath()
 		);
 	}
 
@@ -261,7 +261,7 @@ final class AdministrationTest extends TestCase
 		;
 
 		$administration = self::administration(
-			AdminLocation::create(null, 'admin'),
+			AdminLocation::create('', 'admin'),
 			urlGenerator: $urlGenerator
 		);
 
@@ -358,7 +358,7 @@ final class AdministrationTest extends TestCase
 		$baseUrl->method('getScheme')->willReturn('https');
 
 		$administration = self::administration(
-			AdminLocation::create('admin.example.com', null),
+			AdminLocation::create('admin.example.com', ''),
 			baseUrl: $baseUrl
 		);
 
