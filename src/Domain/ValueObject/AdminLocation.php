@@ -44,8 +44,8 @@ final readonly class AdminLocation
 	private const string SCHEME_FORMAT = '/^[a-z][a-z0-9+.-]*$/';
 
 	/**
-	 * @param null|string $host   the host name, or null if the location uses a path only
-	 * @param string      $path   the path, or an empty string if the location uses a host only
+	 * @param null|string $host   the host name, or null when the administration is not on its own host
+	 * @param string      $path   the path, kept empty only when the host already names the administration
 	 * @param null|string $scheme the scheme, or null to use the site's default
 	 * @param null|int    $port   the port, or null for the default port
 	 */
@@ -59,18 +59,22 @@ final readonly class AdminLocation
 	/**
 	 * Builds a location from the host, path, scheme and port values.
 	 *
-	 * Both host and path are made lower case and trimmed. The host is dropped
-	 * if left empty. The path is dropped of leading and trailing slashes.
-	 * Scheme is normalized to lower case when provided. Port must be between
-	 * 1 and 65535. If nothing is left, the administration would be on the
-	 * home address, so that is refused.
+	 * The host is made lower case and trimmed; an empty host means the
+	 * administration is not on its own host. The path is made lower case and
+	 * trimmed of slashes. The scheme is made lower case when given. The port
+	 * must be between 1 and 65535. If neither a host nor a path is left, the
+	 * administration would sit on the home address, so that is refused.
 	 *
 	 * @throws InvalidAdminLocationException if the location is empty or uses invalid characters
 	 */
-	public static function create(?string $host, ?string $path, ?string $scheme = null, ?int $port = null): self
-	{
-		$host   = null === $host ? '' : mb_strtolower(trim($host));
-		$path   = trim(mb_strtolower($path ?? ''), " \t\n\r\0\x0B/");
+	public static function create(
+		string $host = '',
+		string $path = '',
+		?string $scheme = null,
+		?int $port = null
+	): self {
+		$host   = mb_strtolower(trim($host));
+		$path   = trim(mb_strtolower($path), " \t\n\r\0\x0B/");
 		$scheme = null === $scheme ? null : mb_strtolower(trim($scheme));
 
 		if ('' === $host && '' === $path) {

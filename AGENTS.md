@@ -34,7 +34,9 @@ test/
 - `Administration` derives both the route-group prefix and `isAdministration()`
   from one configured location, so moving the admin moves both together. The
   location comes from `adminHost` / `adminPath`, with optional `adminScheme` and
-  `adminPort`. Empty values fall back to the path `administration`. When a host is
+  `adminPort`. `AdministrationInterface::DEFAULT_PATH` (`administration`) is used
+  only when no host is configured; with a host, an unset path leaves the whole
+  host as the administration instead of inventing a path. When a host is
   set, `isAdministration()` requires the request host to match; a host-only
   location makes the whole host the administration. Routing stays path-based:
   route the host to the application yourself (vhost or reverse proxy). `getUrl()`

@@ -36,9 +36,9 @@ final class AdminLocationTest extends TestCase
 	#[Test]
 	public function testCreateNormalizesThePath(): void
 	{
-		self::assertSame('admin', AdminLocation::create(null, '/Admin/')->path);
-		self::assertSame('admin', AdminLocation::create(null, ' admin ')->path);
-		self::assertSame('admin', AdminLocation::create(null, 'admin')->path);
+		self::assertSame('admin', AdminLocation::create('', '/Admin/')->path);
+		self::assertSame('admin', AdminLocation::create('', ' admin ')->path);
+		self::assertSame('admin', AdminLocation::create('', 'admin')->path);
 	}
 
 	/**
@@ -60,7 +60,7 @@ final class AdminLocationTest extends TestCase
 	#[Test]
 	public function testAPathOnlyLocationHasNoHost(): void
 	{
-		$location = AdminLocation::create(null, 'admin');
+		$location = AdminLocation::create('', 'admin');
 
 		self::assertNull($location->host);
 		self::assertFalse($location->hasHost());
@@ -81,15 +81,15 @@ final class AdminLocationTest extends TestCase
 	}
 
 	/**
-	 * Leaving out both the host and the path would put the administration on
-	 * the home address and cover every request, so it is refused.
+	 * An empty path with no host would put the administration on the home
+	 * address and cover every request, so it is refused.
 	 */
 	#[Test]
 	public function testALocationWithoutHostOrPathIsRefused(): void
 	{
 		$this->expectException(InvalidAdminLocationException::class);
 
-		AdminLocation::create(null, null);
+		AdminLocation::create('', '');
 	}
 
 	/**
@@ -113,7 +113,7 @@ final class AdminLocationTest extends TestCase
 	{
 		$this->expectException(InvalidAdminLocationException::class);
 
-		AdminLocation::create(null, 'admin page');
+		AdminLocation::create('', 'admin page');
 	}
 
 	/**

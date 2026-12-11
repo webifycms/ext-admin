@@ -20,6 +20,9 @@ use Webify\Base\Infrastructure\Contract\Administration\AdministrationInterface;
 use Webify\Base\Infrastructure\Contract\Container\DefinitionsInterface;
 
 use function DI\{autowire, factory};
+use function is_int;
+use function is_string;
+use function trim;
 
 /**
  * Sets up the pieces needed to run the administration.
@@ -36,19 +39,26 @@ final readonly class ServiceDefinitions implements DefinitionsInterface
 			// the first time it is used.
 			AdminLocation::class           => factory(
 				static function (ConfigInterface $config): AdminLocation {
-					/** @var null|string $host */
-					$host = $config->get('adminHost');
-
-					/** @var null|string $path */
-					$path = $config->get('adminPath');
-
-					/** @var null|string $scheme */
+					$host   = $config->get('adminHost');
+					$path   = $config->get('adminPath');
 					$scheme = $config->get('adminScheme');
+					$port   = $config->get('adminPort');
+					$host   = is_string($host) ? $host : '';
+					$path   = is_string($path) ? $path : '';
 
-					/** @var null|int $port */
-					$port = $config->get('adminPort');
+					// The standard path is what a site without its own host
+					// gets. A site that has one may put the administration at
+					// the host itself, so a path must not be invented there.
+					if ('' === trim($host) && '' === trim($path)) {
+						$path = AdministrationInterface::DEFAULT_PATH;
+					}
 
-					return AdminLocation::create($host, $path, $scheme, $port);
+					return AdminLocation::create(
+						$host,
+						$path,
+						is_string($scheme) ? $scheme : null,
+						is_int($port) ? $port : null
+					);
 				}
 			),
 			// The service uses other pieces of the application, so it is let
